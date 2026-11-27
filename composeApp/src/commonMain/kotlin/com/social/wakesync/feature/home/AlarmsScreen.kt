@@ -67,6 +67,7 @@ fun AlarmsScreen(
     onBack: () -> Unit,
     titleFamily: FontFamily,
     interFamily: FontFamily,
+    isGuest: Boolean = false,
 ) {
     BackHandler { onBack() }
 
@@ -109,7 +110,8 @@ fun AlarmsScreen(
             interFamily = interFamily,
             sounds = uiState.sounds,
             selectedSound = uiState.selectedSound,
-            onSoundSelected = { viewModel.selectSound(it) }
+            onSoundSelected = { viewModel.selectSound(it) },
+            isGuest = isGuest
         )
     } else {
         Scaffold(

@@ -24,9 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +64,7 @@ import org.jetbrains.compose.resources.Font
 fun WakeSyncSplashScreen(
     modifier: Modifier = Modifier,
     onFinished: () -> Unit = {},
+    onGuestMode: () -> Unit = {},
 ) {
     val transition = rememberInfiniteTransition(label = "splash_transition")
     var startProgress by remember { mutableStateOf(false) }
@@ -261,6 +265,34 @@ fun WakeSyncSplashScreen(
                     fontWeight = FontWeight.W400,
                     fontFamily = interFamily,
                 )
+                Spacer(modifier = Modifier.height(18.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .border(1.dp, AppColorPalette.CyanCta.copy(alpha = 0.5f), RoundedCornerShape(99.dp))
+                        .clickable { onGuestMode() }
+                        .padding(horizontal = 22.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "⚡",
+                            fontSize = 13.sp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Continue as Guest",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.W700,
+                            fontFamily = interFamily,
+                        )
+                    }
+                }
             }
         }
     }

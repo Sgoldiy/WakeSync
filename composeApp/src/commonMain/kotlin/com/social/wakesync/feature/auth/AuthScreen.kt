@@ -63,6 +63,7 @@ fun AuthScreen(
     modifier: Modifier = Modifier,
     isLoading: Boolean,
     onGoogleSignIn: () -> Unit,
+    onGuestMode: () -> Unit = {},
 ) {
     val titleFamily = FontFamily(
         Font(Res.font.space_grotesk_variable, FontWeight.W700),
@@ -189,7 +190,16 @@ fun AuthScreen(
                 interFamily = interFamily,
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            GuestModeButton(
+                text = "Continue as Guest",
+                enabled = !isLoading,
+                onClick = onGuestMode,
+                interFamily = interFamily,
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             val footerText = buildAnnotatedString {
                 append("By continuing you agree to the ")
@@ -252,6 +262,43 @@ private fun GoogleSignInButton(
             Text(
                 text = text,
                 color = Color(0xFF111111),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.W600,
+                fontFamily = interFamily,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GuestModeButton(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    interFamily: FontFamily,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .background(Color.White.copy(alpha = 0.06f), shape)
+            .border(1.dp, AppColorPalette.CyanCta.copy(alpha = 0.45f), shape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "👤",
+                fontSize = 17.sp,
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = text,
+                color = AppColorPalette.CyanCta,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.W600,
                 fontFamily = interFamily,
@@ -373,6 +420,7 @@ fun AuthScreenPreview() {
         AuthScreen(
             isLoading = false,
             onGoogleSignIn = {},
+            onGuestMode = {},
         )
     }
 }

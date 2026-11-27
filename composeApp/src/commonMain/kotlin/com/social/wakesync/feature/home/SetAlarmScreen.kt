@@ -85,7 +85,8 @@ fun SetAlarmScreen(
     selectedSound: SoundMetadata? = null,
     onSoundSelected: (SoundMetadata) -> Unit = {},
     onSearchUsers: (suspend (String) -> List<Friend>)? = null,
-    preselectedRival: String? = null
+    preselectedRival: String? = null,
+    isGuest: Boolean = false
 ) {
     BackHandler { onBack() }
 
@@ -93,7 +94,8 @@ fun SetAlarmScreen(
     var isAm by remember { mutableStateOf(true) }
     var selectedHour by remember { mutableIntStateOf(6) }
     var selectedMinute by remember { mutableIntStateOf(30) }
-    var selectedMode by remember { mutableStateOf(if (preselectedRival != null) "Duo" else "Solo") }
+    val availableModes = if (isGuest) listOf("Solo") else listOf("Solo", "Duo", "Group")
+    var selectedMode by remember { mutableStateOf(if (preselectedRival != null && !isGuest) "Duo" else "Solo") }
     // User must pick exactly 3 wake-up games — solved in order to dismiss the alarm.
     // No games pre-selected — the user chooses exactly 3 themselves.
     val selectedGames = remember { mutableStateListOf<String>() }
@@ -348,7 +350,7 @@ fun SetAlarmScreen(
                 SectionHeader("ALARM MODE", interFamily)
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf("Solo", "Duo", "Group").forEach { mode ->
+                    availableModes.forEach { mode ->
                         ModeButton(
                             text = mode,
                             isSelected = selectedMode == mode,

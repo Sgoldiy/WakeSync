@@ -43,10 +43,12 @@ fun LeaderboardScreen(
     currentUserAvatar: String = "🥱",
     onFindRivalsClick: () -> Unit = {},
     viewModel: HomeViewModel? = null,
+    isGuest: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf("Global") }
-    var selectedMode by remember { mutableStateOf("Solo") }
+    var selectedMode by remember(isGuest) { mutableStateOf("Solo") }
+    val availableModes = remember(isGuest) { if (isGuest) listOf("Solo") else listOf("Solo", "Duo", "Group") }
 
     val liveLeaderboardState = viewModel?.getLeaderboard(selectedMode, selectedTab == "Global")?.collectAsState(initial = emptyList())
     val liveList = liveLeaderboardState?.value
@@ -83,15 +85,17 @@ fun LeaderboardScreen(
                 fontFamily = titleFamily
             )
 
-            // Find Rivals Icon Button
-            androidx.compose.material3.IconButton(
-                onClick = onFindRivalsClick,
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(Color.White.copy(alpha = 0.08f), CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
-            ) {
-                Text("🔍", fontSize = 20.sp)
+            // Find Rivals Icon Button (hidden in Guest Solo mode)
+            if (!isGuest) {
+                androidx.compose.material3.IconButton(
+                    onClick = onFindRivalsClick,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(Color.White.copy(alpha = 0.08f), CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+                ) {
+                    Text("🔍", fontSize = 20.sp)
+                }
             }
 
             // Switcher Tabs
@@ -129,14 +133,14 @@ fun LeaderboardScreen(
             }
         }
 
-        // Horizontal Mode Selector (Solo, Duo, Group)
+        // Horizontal Mode Selector (Solo for guests, or Solo/Duo/Group for authenticated)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            listOf("Solo", "Duo", "Group").forEach { mode ->
+            availableModes.forEach { mode ->
                 val isSelected = selectedMode == mode
                 Column(
                     modifier = Modifier

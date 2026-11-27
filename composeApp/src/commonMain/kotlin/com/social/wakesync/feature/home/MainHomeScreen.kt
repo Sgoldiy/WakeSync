@@ -84,7 +84,10 @@ import org.jetbrains.compose.resources.Font
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainHomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
+fun MainHomeScreen(
+    isGuest: Boolean = false,
+    viewModel: HomeViewModel = viewModel { HomeViewModel() }
+) {
     val titleFamily = FontFamily(
         Font(Res.font.space_grotesk_variable, FontWeight.W700),
     )
@@ -261,7 +264,8 @@ fun MainHomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
             },
             friends = uiState.friends,
             titleFamily = titleFamily,
-            interFamily = interFamily
+            interFamily = interFamily,
+            isGuest = isGuest
         )
     } else if (showSetAlarmScreen) {
         SetAlarmScreen(
@@ -276,23 +280,27 @@ fun MainHomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
             selectedSound = uiState.selectedSound,
             onSoundSelected = { viewModel.selectSound(it) },
             onSearchUsers = { query -> viewModel.searchUsers(query) },
-            preselectedRival = preselectedRivalForAlarm
+            preselectedRival = preselectedRivalForAlarm,
+            isGuest = isGuest
         )
     } else if (showAlarmsScreen) {
         AlarmsScreen(
             viewModel = viewModel,
             onBack = { showAlarmsScreen = false },
             titleFamily = titleFamily,
-            interFamily = interFamily
+            interFamily = interFamily,
+            isGuest = isGuest
         )
     } else if (selectedUserForProfile != null) {
         UserProfileScreen(
             username = selectedUserForProfile!!,
             onBack = { selectedUserForProfile = null },
             onChallengeClick = {
-                preselectedRivalForAlarm = selectedUserForProfile
-                showSetAlarmScreen = true
-                selectedUserForProfile = null
+                if (!isGuest) {
+                    preselectedRivalForAlarm = selectedUserForProfile
+                    showSetAlarmScreen = true
+                    selectedUserForProfile = null
+                }
             },
             titleFamily = titleFamily,
             interFamily = interFamily
@@ -461,7 +469,8 @@ fun MainHomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
                                     onAutoSet = { viewModel.autoSetAlarm() },
                                     onAddNew = { showSetAlarmScreen = true },
                                     onToggleAlarm = viewModel::toggleAlarm,
-                                    onAutoSetHabit = { viewModel.autoSetHabit() }
+                                    onAutoSetHabit = { viewModel.autoSetHabit() },
+                                    isGuest = isGuest
                                 )
                             }
                         }
@@ -487,10 +496,11 @@ fun MainHomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
                         LeaderboardScreen(
                             titleFamily = titleFamily,
                             interFamily = interFamily,
-                            currentUsername = uiState.userName.ifEmpty { "nocturnaljake" },
-                            currentUserAvatar = uiState.avatarEmoji.ifEmpty { "🥱" },
+                            currentUsername = if (isGuest) "Guest User" else uiState.userName.ifEmpty { "nocturnaljake" },
+                            currentUserAvatar = if (isGuest) "⚡" else uiState.avatarEmoji.ifEmpty { "🥱" },
                             onFindRivalsClick = { activeFindRivalsId = true },
-                            viewModel = viewModel
+                            viewModel = viewModel,
+                            isGuest = isGuest
                         )
                     }
 
@@ -506,14 +516,15 @@ fun MainHomeScreen(viewModel: HomeViewModel = viewModel { HomeViewModel() }) {
                         MyProfileScreen(
                             titleFamily = titleFamily,
                             interFamily = interFamily,
-                            username = uiState.userName.ifEmpty { "nocturnaljake" },
-                            avatarEmoji = uiState.avatarEmoji.ifEmpty { "🥱" },
+                            username = if (isGuest) "Guest User" else uiState.userName.ifEmpty { "nocturnaljake" },
+                            avatarEmoji = if (isGuest) "⚡" else uiState.avatarEmoji.ifEmpty { "🥱" },
                             streak = uiState.streak,
                             wins = uiState.wins,
                             losses = uiState.losses,
-                            globalRank = uiState.rank.ifEmpty { "#47" },
+                            globalRank = if (isGuest) "Guest" else uiState.rank.ifEmpty { "#47" },
                             onEditClick = { showEmojiPicker = true },
-                            onStatsClick = { showStatsDeepDiveScreen = true }
+                            onStatsClick = { showStatsDeepDiveScreen = true },
+                            isGuest = isGuest
                         )
                     }
                 }
@@ -554,7 +565,8 @@ fun HomeContent(
     onAutoSet: () -> Unit,
     onAddNew: () -> Unit,
     onToggleAlarm: (String, Boolean) -> Unit,
-    onAutoSetHabit: () -> Unit
+    onAutoSetHabit: () -> Unit,
+    isGuest: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     Column(
@@ -580,7 +592,8 @@ fun HomeContent(
                 uiState.avatarEmoji,
                 titleFamily,
                 interFamily,
-                onAvatarClick
+                onAvatarClick,
+                isGuest = isGuest
             )
         }
 
@@ -784,6 +797,7 @@ fun HomeHeader(
     titleFamily: FontFamily,
     interFamily: FontFamily,
     onAvatarClick: () -> Unit,
+    isGuest: Boolean = false,
 ) {
     Row(
         modifier = Modifier
@@ -800,13 +814,33 @@ fun HomeHeader(
                 fontWeight = FontWeight.W500,
                 fontFamily = interFamily
             )
-            Text(
-                text = "Morning, $name 👋",
-                color = Color.White,
-                fontSize = 20.sp, // Morning text set to 20
-                fontWeight = FontWeight.W700,
-                fontFamily = titleFamily
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (isGuest) "Morning, Guest 👋" else "Morning, $name 👋",
+                    color = Color.White,
+                    fontSize = 20.sp, // Morning text set to 20
+                    fontWeight = FontWeight.W700,
+                    fontFamily = titleFamily
+                )
+                if (isGuest) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(AppColorPalette.CyanCta.copy(alpha = 0.15f))
+                            .border(1.dp, AppColorPalette.CyanCta.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "SOLO",
+                            color = AppColorPalette.CyanCta,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.W800,
+                            fontFamily = interFamily
+                        )
+                    }
+                }
+            }
         }
 
         Box(

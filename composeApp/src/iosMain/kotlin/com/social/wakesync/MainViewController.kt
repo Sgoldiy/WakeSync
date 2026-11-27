@@ -15,6 +15,7 @@ fun MainViewController(
     initiallyAuthenticated: Boolean = false,
     isPermissionsGranted: Boolean = false,
     onGoogleSignInRequested: (((String?) -> Unit) -> Unit)? = null,
+    onGuestSignInRequested: (((String?) -> Unit) -> Unit)? = null,
     firestoreBridge: IosFirestoreBridge? = null,
     firestoreHomeBridge: IosFirestoreHomeBridge? = null,
 ): UIViewController {
@@ -33,6 +34,9 @@ fun MainViewController(
             isPermissionsGranted = isPermissionsGranted,
             onGoogleSignInRequested = onGoogleSignInRequested ?: { callback ->
                 callback("Google Sign-In bridge is not configured.")
+            },
+            onGuestSignInRequested = onGuestSignInRequested ?: { callback ->
+                callback("Guest sign-in bridge is not configured.")
             },
         )
     }

@@ -45,6 +45,7 @@ fun MyProfileScreen(
     totalHabits: Int = 127,
     onEditClick: () -> Unit = {},
     onStatsClick: () -> Unit = {},
+    isGuest: Boolean = false,
 ) {
     // Compute achievements dynamically from real user data
     val achievements = remember(streak, wins, losses) {
@@ -139,11 +140,11 @@ fun MyProfileScreen(
 
         // Handle & Followers
         Text(
-            text = "@$username · $followersCount followers",
-            color = Color.White.copy(alpha = 0.4f),
+            text = if (isGuest) "⚡ Solo Guest Mode · Progress stored locally" else "@$username · $followersCount followers",
+            color = if (isGuest) AppColorPalette.CyanCta.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.4f),
             fontSize = 14.sp,
             fontFamily = interFamily,
-            fontWeight = FontWeight.W400
+            fontWeight = if (isGuest) FontWeight.SemiBold else FontWeight.W400
         )
 
         Spacer(modifier = Modifier.height(20.dp))

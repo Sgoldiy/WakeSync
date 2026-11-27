@@ -24,6 +24,10 @@ class MainViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<MainUiState>(MainUiState.Initial)
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
+    /** True when the user entered via "Continue as Guest" (anonymous Firebase account). */
+    private val _isGuest = MutableStateFlow(false)
+    val isGuest: StateFlow<Boolean> = _isGuest.asStateFlow()
+
     private val profileRepository = getProfileRepository()
 
     fun checkAuthState(isAuthenticated: Boolean, isPermissionsGranted: Boolean) {
@@ -71,6 +75,20 @@ class MainViewModel : ViewModel() {
             is MainUiState.Auth -> _uiState.value = MainUiState.Onboarding3
             else -> {}
         }
+    }
+
+    /**
+     * Entered guest mode directly: navigates immediately to Home screen,
+     * skipping onboarding, profile setup, and permission blocking, and enables Solo mode.
+     */
+    fun onGuestDirect() {
+        _isGuest.value = true
+        _uiState.value = MainUiState.Home
+    }
+
+    /** Entered guest mode: anonymous account is signed in, navigates directly to Home. */
+    fun onGuestAuthenticated(isPermissionsGranted: Boolean = false) {
+        onGuestDirect()
     }
 
     fun onAuthenticated(isPermissionsGranted: Boolean) {

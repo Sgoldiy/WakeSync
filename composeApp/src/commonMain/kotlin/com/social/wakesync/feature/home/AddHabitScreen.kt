@@ -32,6 +32,7 @@ fun AddHabitScreen(
     friends: List<Friend>,
     titleFamily: FontFamily,
     interFamily: FontFamily,
+    isGuest: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     BackHandler { onBack() }
@@ -40,7 +41,7 @@ fun AddHabitScreen(
     var selectedIcon by remember { mutableStateOf(habit?.iconType ?: HabitIconType.RUN) }
     var selectedFrequency by remember { mutableStateOf(habit?.frequency ?: "Daily") }
     var reminderTime by remember { mutableStateOf(habit?.reminderTime ?: "6:15 AM") }
-    var isAccountabilityEnabled by remember { mutableStateOf(habit?.partnerUsername?.isNotBlank() == true) }
+    var isAccountabilityEnabled by remember { mutableStateOf(!isGuest && habit?.partnerUsername?.isNotBlank() == true) }
     var selectedPartnerUsername by remember { mutableStateOf<String?>(habit?.partnerUsername) }
     var pendingPartnerConfirmation by remember { mutableStateOf<String?>(null) }
     var bondName by remember { mutableStateOf(habit?.bondName ?: "") }    // Set default partner if list is not empty
@@ -335,22 +336,32 @@ fun AddHabitScreen(
                                 fontFamily = interFamily
                             )
                             Text(
-                                text = "Friends can see and verify your check-ins",
-                                color = Color.White.copy(alpha = 0.4f),
+                                text = if (isGuest) "Solo Mode: Sign in with Google to invite partners" else "Friends can see and verify your check-ins",
+                                color = if (isGuest) AppColorPalette.CyanCta.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.4f),
                                 fontSize = 10.sp,
                                 fontFamily = interFamily
                             )
                         }
-                        Switch(
-                            checked = isAccountabilityEnabled,
-                            onCheckedChange = { isAccountabilityEnabled = it },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = AppColorPalette.CyanCta,
-                                uncheckedThumbColor = Color.White.copy(alpha = 0.4f),
-                                uncheckedTrackColor = Color.White.copy(alpha = 0.08f)
+                        if (!isGuest) {
+                            Switch(
+                                checked = isAccountabilityEnabled,
+                                onCheckedChange = { isAccountabilityEnabled = it },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = AppColorPalette.CyanCta,
+                                    uncheckedThumbColor = Color.White.copy(alpha = 0.4f),
+                                    uncheckedTrackColor = Color.White.copy(alpha = 0.08f)
+                                )
                             )
-                        )
+                        } else {
+                            Text(
+                                text = "🔒 Solo",
+                                color = Color.White.copy(alpha = 0.4f),
+                                fontSize = 12.sp,
+                                fontFamily = interFamily,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
 

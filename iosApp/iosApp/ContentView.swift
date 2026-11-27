@@ -63,6 +63,18 @@ final class GoogleAuthCoordinator: ObservableObject {
         }
     }
 
+    func signInAsGuest(completion: @escaping (String?) -> Void) {
+        // Guest mode: anonymous Firebase account (no Google login needed).
+        // Solo alarms work fully with an anonymous uid; Duo/Group are hidden in the UI.
+        Auth.auth().signInAnonymously { [weak self] _, error in
+            if let error = error {
+                completion(error.localizedDescription)
+                return
+            }
+            self?.saveBasicUserInfo(completion: completion)
+        }
+    }
+
     private func saveBasicUserInfo(completion: @escaping (String?) -> Void) {
         guard let user = Auth.auth().currentUser else {
             completion(nil)
@@ -524,6 +536,11 @@ struct ComposeView: UIViewControllerRepresentable {
             isProfileCreated: isProfileCreated,
             onGoogleSignInRequested: { completion in
                 GoogleAuthCoordinator.shared.signIn { message in
+                    completion(message)
+                }
+            },
+            onGuestSignInRequested: { completion in
+                GoogleAuthCoordinator.shared.signInAsGuest { message in
                     completion(message)
                 }
             },

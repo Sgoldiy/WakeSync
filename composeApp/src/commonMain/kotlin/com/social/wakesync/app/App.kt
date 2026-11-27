@@ -1,11 +1,18 @@
 package com.social.wakesync.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,6 +58,7 @@ fun App(
     initiallyAuthenticated: Boolean,
     isPermissionsGranted: Boolean,
     onGoogleSignInRequested: ((String?) -> Unit) -> Unit,
+    onGuestSignInRequested: ((String?) -> Unit) -> Unit = { callback -> callback("Guest mode is not available on this platform.") },
     onDismissAlarm: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -194,17 +202,62 @@ fun App(
                 interFamily = interFamily
             )
         } else {
+            val handleGuestMode = {
+                viewModel.onGuestDirect()
+                onGuestSignInRequested { /* Background anonymous sign-in attempt */ }
+            }
+
             when (val state = uiState) {
                 is MainUiState.Initial -> {
-                    // To avoid flicker, show Splash or nothing while we start the check
-                    WakeSyncSplashScreen(onFinished = { viewModel.setOnboarding() })
+                    // Splash screen showing loading animation with option to enter guest mode directly
+                    WakeSyncSplashScreen(
+                        onFinished = { viewModel.setOnboarding() },
+                        onGuestMode = handleGuestMode
+                    )
                 }
                 is MainUiState.Loading -> {
                     Box(
                         modifier = Modifier.fillMaxSize().background(AppColorPalette.VoidBg),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = AppColorPalette.CyanCta)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            CircularProgressIndicator(color = AppColorPalette.CyanCta)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "Loading WakeSync...",
+                                color = Color.White.copy(alpha = 0.5f),
+                                fontSize = 14.sp,
+                                fontFamily = interFamily
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(99.dp))
+                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .border(1.dp, AppColorPalette.CyanCta.copy(alpha = 0.5f), RoundedCornerShape(99.dp))
+                                    .clickable { handleGuestMode() }
+                                    .padding(horizontal = 22.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Text("⚡", fontSize = 13.sp)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "Continue as Guest",
+                                        color = Color.White,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.W700,
+                                        fontFamily = interFamily,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
                 is MainUiState.Onboarding1, is MainUiState.Onboarding2, is MainUiState.Onboarding3 -> {
@@ -255,7 +308,8 @@ fun App(
                                     viewModel.onAuthenticated(isPermissionsGranted)
                                 }
                             }
-                        }
+                        },
+                        onGuestMode = handleGuestMode
                     )
                 }
                 is MainUiState.ProfileSetup -> {
@@ -331,7 +385,7 @@ fun App(
                             interFamily = interFamily
                         )
                     } else {
-                        MainHomeScreen()
+                        MainHomeScreen(isGuest = viewModel.isGuest.collectAsState().value)
                     }
                 }
             }

@@ -73,6 +73,18 @@ class MainActivity : ComponentActivity() {
                 onGoogleSignInRequested = { callback ->
                     startGoogleSignIn(callback)
                 },
+                onGuestSignInRequested = { callback ->
+                    // Guest mode: anonymous Firebase account (no Google login needed).
+                    // Solo alarms work fully with an anonymous uid; Duo/Group are hidden in the UI.
+                    firebaseAuth.signInAnonymously()
+                        .addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                callback(null)
+                            } else {
+                                callback(task.exception?.message ?: "Guest sign-in failed.")
+                            }
+                        }
+                },
                 onDismissAlarm = {
                     val dismissIntent = Intent(this@MainActivity, AlarmService::class.java).apply {
                         action = AlarmService.ACTION_DISMISS
